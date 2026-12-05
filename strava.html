@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Strava girişi</title>
+<style>body { font: 18px/1.5 system-ui, sans-serif; margin: 20vh auto; max-width: 420px; padding: 0 20px; text-align: center; background: #F5EFE3; color: #1D4E5F; }</style>
+<p id="out">Strava'ya bağlanılıyor…</p>
+<script>
+  // Strava returns here after the sign-in; the form's tab picks the token up from localStorage (index.html)
+  const KEY = 'binefes.strava', q = new URLSearchParams(location.search), say = t => { document.getElementById('out').textContent = t; };
+  (async () => {
+    const asked = JSON.parse(localStorage.getItem(KEY) ?? '{}');
+    history.replaceState(null, '', location.pathname);   // the code does not stay in the address
+    if (!q.get('code') || !asked.state || q.get('state') !== asked.state) return say('Bağlanmadı. Bu sekmeyi kapatıp formda tekrar dene.');
+    const r = await fetch(asked.login, { method: 'POST', body: q.get('code') });
+    if (!r.ok) throw r.status;
+    localStorage.setItem(KEY, JSON.stringify(await r.json()));
+    say('Bağlandı. Bu sekmeyi kapatıp forma dön.');
+    window.close();
+  })().catch(() => say('Bağlanmadı. Bu sekmeyi kapatıp formda tekrar dene.'));
+</script>
+</html>
